@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Saluer
-        run: echo "Hello CI/CD par ${{ github.actor }}"   # 🟡 contexte github
+        run: echo "Hello CI/CD par ${{ github.actor }} (run 2)"   # 🟡 contexte github
 
   goodbye:                      # 🔴 job 2 parallèle (nom différent)
     runs-on: ubuntu-latest
