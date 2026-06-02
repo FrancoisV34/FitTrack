@@ -1,14 +1,14 @@
-name: hello-fittrack            # 🟡 nom custom
-on: [push, workflow_dispatch]   # 🟢 push + 🔴 déclenchement manuel
+name: hello-fittrack
+on: [push, workflow_dispatch]
 
 jobs:
-  hello:                        # job 1
+  hello:
     runs-on: ubuntu-latest
     steps:
       - name: Saluer
-        run: echo "Hello CI/CD par ${{ github.actor }} (run 2)"   # 🟡 contexte github
+        run: echo "Hello CI/CD par ${{ github.actor }} (run 2)"
 
-  goodbye:                      # 🔴 job 2 parallèle (nom différent)
+  goodbye:
     runs-on: ubuntu-latest
     steps:
       - name: Au revoir
