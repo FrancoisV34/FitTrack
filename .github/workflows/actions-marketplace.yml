@@ -1,0 +1,77 @@
+# Exo 09 — Combiner 2 actions du Marketplace sur FitTrack
+# Objectif : enchaîner plusieurs actions du Marketplace dans un workflow FitTrack.
+name: actions-marketplace
+
+on:
+  push:
+    branches:
+      - main
+      - test
+      - 'feat/*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  # ----------------------------------------------------------------------
+  # Niveau 🟢 — Reproduction guidée : checkout + setup-node + npm --version
+  # ----------------------------------------------------------------------
+  facile:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. checkout : récupère les fichiers du repo dans le runner.
+      #    Sans ce step, les steps suivants ne verraient aucun fichier.
+      - name: Checkout du repo
+        uses: actions/checkout@v4
+
+      # Vérifie que les fichiers du repo sont bien accessibles.
+      - name: Lister les fichiers récupérés
+        run: ls -la
+
+      # 2. setup-node : installe Node.js v20 dans le runner.
+      #    On doit voir "Setup Node.js v20" dans les logs.
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3. npm --version : lit la version de npm fournie par Node 20.
+      - name: Version de npm
+        run: npm --version
+
+  # ----------------------------------------------------------------------
+  # Niveau 🟡 — Combiner 2 actions Marketplace avec un objectif clair
+  # ----------------------------------------------------------------------
+  # Objectif : récupérer le code puis valider la syntaxe YAML des workflows.
+  #
+  # Action 1 (OFFICIELLE) : actions/checkout@v4
+  #   Pourquoi : action de référence, maintenue par GitHub, indispensable
+  #   pour que l'action de lint ait accès aux fichiers .yml du repo.
+  #
+  # Action 2 (COMMUNAUTAIRE) : ibiqlik/action-yamllint
+  #   Pourquoi : action pertinente (catégorie Continuous integration / lint).
+  #   Le seul contenu réel de FitTrack ici, ce sont des workflows YAML : la
+  #   linter garantit qu'ils restent valides et bien formés. Objectif et
+  #   outputs cohérents avec ce qu'on attend (rapport de lint).
+  lint-yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du repo
+        uses: actions/checkout@v4
+
+      - name: Lint des fichiers YAML
+        uses: ibiqlik/action-yamllint@v3
+        with:
+          # On ne lint que nos workflows.
+          file_or_dir: .github/workflows/
+          # Règles souples : on tolère les lignes longues et la clé "on"
+          # (sinon yamllint signale "truthy" sur le mot-clé on des workflows).
+          config_data: |
+            extends: default
+            rules:
+              line-length: disable
+              truthy:
+                check-keys: false
+                level: warning
+              document-start: disable
