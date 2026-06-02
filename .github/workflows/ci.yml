@@ -1,0 +1,46 @@
+name: ci
+
+# --- B. Events : plusieurs déclencheurs cohabitent dans un seul on: ---
+on:
+  push:
+    branches:
+      - main
+      - "feat/*"          # wildcard : toutes les branches feat/...
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:      # B.3 déclenchement manuel + input
+    inputs:
+      environment:
+        description: "Environnement cible"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+  # schedule:             # B.2 nightly build (UTC) — décommenter pour activer
+  #   - cron: "0 2 * * *" # tous les jours à 2h UTC = 3h Paris (hiver)
+
+# --- C.3 contexte env : variable partagée par tous les jobs ---
+env:
+  NODE_ENV: test
+
+# --- C.1 plusieurs jobs : parallèles par défaut ---
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Afficher le contexte github
+        run: echo "Déclenché par ${{ github.actor }} via ${{ github.event_name }} sur ${{ github.ref }} (sha ${{ github.sha }})"
+      - name: Lint
+        run: echo "lint OK (NODE_ENV=${{ env.NODE_ENV }})"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test
+        run: echo "test OK"
+      - name: Step conditionnel (push uniquement)   # C.2 if:
+        if: ${{ github.event_name == 'push' }}
+        run: echo "Ce step ne tourne que sur un push"

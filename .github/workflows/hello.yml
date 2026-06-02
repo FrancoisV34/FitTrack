@@ -1,5 +1,5 @@
 name: hello-fittrack
-on: [push, workflow_dispatch]
+on: [pull_request, workflow_dispatch]
 
 jobs:
   hello:
